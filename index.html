@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formative Assessment - General Surgery</title>
+    
+    <style>
+        :root {
+            --primary: #1565C0; --primary-light: #1E88E5; --background: #E3F2FD;
+            --card-bg: #FFFFFF; --text-primary: #212121; --text-secondary: #757575;
+            --border-color: #BDBDBD; --success: #2E7D32; --danger: #C62828;
+            --disabled-bg: #EEEEEE; --disabled-text: #9E9E9E; --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+            --border-radius: 16px; --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body { font-family: var(--font-family); background-color: var(--background); color: var(--text-primary); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1rem; }
+        
+        .no-copy { -webkit-user-select: none; user-select: none; }
+        .container { width: 100%; max-width: 800px; margin-top: 1rem; }
+        header { width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; background-color: var(--card-bg); padding: 1rem 1.5rem; border-radius: var(--border-radius); box-shadow: var(--box-shadow); border: 1px solid var(--border-color); margin-bottom: 1rem; }
+        header h1 { font-size: 1.5rem; color: var(--primary); }
+        #global-timer { font-size: 1.25rem; font-weight: 600; background-color: var(--primary-light); color: white; padding: 0.5rem 1rem; border-radius: 8px; min-width: 80px; text-align: center; }
+        main { width: 100%; }
+        .view { background-color: var(--card-bg); padding: 2rem; border-radius: var(--border-radius); box-shadow: var(--box-shadow); border: 1px solid var(--border-color); }
+        .view.hidden { display: none; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input { width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; }
+        #quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+        #question-palette-container { margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); }
+        #question-palette { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.5rem; scrollbar-width: none; -ms-overflow-style: none; }
+        #question-palette::-webkit-scrollbar { display: none; }
+        .palette-btn { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border-color); background-color: var(--card-bg); color: var(--text-secondary); font-weight: 600; cursor: pointer; transition: all var(--transition); }
+        .palette-btn:hover { border-color: var(--primary); }
+        .palette-btn.answered { background-color: var(--success); border-color: var(--success); color: white; }
+        .palette-btn.current { border-color: var(--primary); background-color: var(--primary); color: white; transform: scale(1.1); }
+        #options-container { display: grid; gap: 1rem; margin-top: 1.5rem; }
+        .option-btn { width: 100%; padding: 1rem; font-size: 1rem; text-align: left; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: background-color var(--transition), color var(--transition), border-color var(--transition); }
+        .option-btn.selected { background-color: var(--primary-light); border-color: var(--primary); color: white; }
+        .option-btn:disabled { background-color: var(--disabled-bg); color: var(--disabled-text); cursor: not-allowed; }
+        .btn { padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-secondary { background-color: #f0f0f0; color: #333; }
+        .btn-danger { background-color: var(--danger); color: white; }
+        #navigation-controls { display: flex; justify-content: space-between; margin-top: 2rem; }
+        #submit-btn {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header><h1>FORMATIVE ASSESSMENT - GENERAL SURGERY</h1><div id="global-timer">30:00</div></header>
+    <main class="container">
+        <div id="registration-view" class="view">
+            <h2>Welcome</h2>
+            <p style="text-align: center; margin-bottom: 2rem; color: var(--text-secondary);">Enter your details to begin the assessment.</p>
+            <form id="registration-form">
+                <div class="form-group"><label for="userName">Full Name</label><input type="text" id="userName" required autocomplete="name"></div>
+                <div class="form-group"><label for="rollNumber">Roll Number</label><input type="text" id="rollNumber" required></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Start Quiz</button>
+            </form>
+        </div>
+        <div id="quiz-view" class="view hidden">
+            <div id="question-palette-container"><div id="question-palette"></div></div>
+            <div id="quiz-header">
+                <p id="progress-text">Question 1 / 40</p>
+                <div id="question-timer" style="font-weight:bold; font-size: 1.2em;">45</div>
+            </div>
+            <h3 id="question-text" style="margin-top:1rem; min-height: 3em;"></h3>
+            <div id="options-container"></div>
+            <div id="navigation-controls">
+                <button id="prev-btn" class="btn btn-secondary">Previous</button>
+                <button id="submit-btn" class="btn btn-danger">Submit</button>
+                <button id="next-btn" class="btn btn-primary">Next</button>
+            </div>
+        </div>
+        <div id="results-view" class="view hidden">
+            <h2 id="results-title">Submission Successful!</h2>
+            <p id="results-message">Your answers have been recorded. You may now close this window.</p>
+        </div>
+    </main>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const config = {
+            timing: { totalDuration: 1800, questionDuration: 45 },
+            data: {
+                endpoint: "https://sheetdb.io/api/v1/3lszhsvlx1x99",
+                localStorageKey: "medQuizStable_v5"
+            },
+            questions: [
+              { q: "1. The most common perforator veins involved in varicose veins are:", opts: ["A) Dodd’s perforators", "B) Boyd’s perforators", "C) Cockett’s perforators", "D) Hunterian perforators"]},
+              { q: "2. The saphenofemoral junction lies approximately:", opts: ["A) 1 cm below the inguinal ligament", "B) 2.5 cm below and lateral to pubic tubercle", "C) At the mid-inguinal point", "D) Just above the inguinal ligament"]},
+              { q: "3. The most common complication of varicose veins is:", opts: ["A) Thrombophlebitis", "B) Venous ulcer", "C) Bleeding", "D) Pigmentation & eczema"]},
+              { q: "4. The most common site of venous ulcer is:", opts: ["A) Medial malleolus", "B) Lateral malleolus", "C) Heel", "D) Anterior tibia"]},
+              { q: "5. Corona phlebectatica is:", opts: ["A) Pigmentation around ankle", "B) Dilated venules in ankle region", "C) Lipodermatosclerosis", "D) Venous eczema"]},
+              { q: "6. The most reliable investigation to demonstrate incompetent perforators is:", opts: ["A) Brodie-Trendelenburg test", "B) Handheld Doppler", "C) Duplex ultrasound", "D) Venography"]},
+              { q: "7. Which test differentiates between saphenofemoral junction incompetence and perforator incompetence?", opts: ["A) Perthes’ test", "B) Trendelenburg test", "C) Fegan’s test", "D) Schwartz test"]},
+              { q: "8. Perthes’ test is positive when:", opts: ["A) Superficial veins collapse after walking", "B) Superficial veins become more distended on walking", "C) No change in superficial veins on walking", "D) There is pain in calf on exercise"]},
+              { q: "9. The characteristic edge of a venous ulcer is:", opts: ["A) Undermined", "B) Sloping", "C) Punched out", "D) Raised and everted"]},
+              { q: "10. Gold standard investigation for varicose veins:", opts: ["A) Duplex ultrasound", "B) Ascending venography", "C) MR venography", "D) Clinical tests"]},
+              { q: "11. The most common nerve injured during long saphenous vein stripping is:", opts: ["A) Sural nerve", "B) Saphenous nerve", "C) Tibial nerve", "D) Common peroneal nerve"]},
+              { q: "12. Short saphenous vein commonly drains into:", opts: ["A) Femoral vein", "B) Popliteal vein", "C) External iliac vein", "D) Great saphenous vein"]},
+              { q: "13. SEPS (Subfascial Endoscopic Perforator Surgery) is mainly indicated for:", opts: ["A) Recurrent saphenofemoral incompetence", "B) Isolated perforator incompetence", "C) Saphenopopliteal junction reflux", "D) Post-thrombotic syndrome"]},
+              { q: "14. Fegan’s test is used for:", opts: ["A) Saphenofemoral incompetence", "B) Saphenopopliteal incompetence", "C) Locating incompetent perforators", "D) Deep vein patency"]},
+              { q: "15. Most common complication of varicose vein surgery:", opts: ["A) DVT", "B) Nerve injury", "C) Recurrence", "D) Infection"]},
+              { q: "16. In CEAP classification, 'C4b' stands for:", opts: ["A) Pigmentation and eczema", "B) Lipodermatosclerosis or atrophie blanche", "C) Active ulcer", "D) Healed ulcer"]},
+              { q: "17. The principle of compression therapy in varicose veins is:", opts: ["A) Increase venous pressure", "B) Reduce arterial flow", "C) Reduce venous hypertension and edema", "D) Prevent ulcer recurrence only"]},
+              { q: "18. The ideal treatment for isolated saphenofemoral incompetence without perforator incompetence is:", opts: ["A) Stripping of long saphenous vein", "B) High ligation at SF junction", "C) Endovenous laser ablation", "D) Subfascial perforator ligation"]},
+              { q: "19. “Gaiter area” refers to:", opts: ["A) Area around medial malleolus", "B) Anterior tibial surface", "C) Lateral malleolus", "D) Popliteal fossa"]},
+              { q: "20. A patient with recurrent varicose veins after surgery most likely has:", opts: ["A) Neovascularization at SF junction", "B) Missed perforators", "C) Deep vein obstruction", "D) All of the above"]},
+              { q: "21. The most common cause of acute urinary retention in elderly males is:", opts: ["A) Prostate cancer", "B) Benign prostatic hyperplasia (BPH)", "C) Urethral stricture", "D) Neurogenic bladder"]},
+              { q: "22. Acute urinary retention is most commonly precipitated in BPH by:", opts: ["A) Dehydration", "B) Alcohol intake", "C) Exercise", "D) Anticholinergic drugs"]},
+              { q: "23. The initial step in the management of acute urinary retention is:", opts: ["A) Urethral catheterization", "B) Suprapubic cystostomy", "C) IV antibiotics", "D) Bladder training"]},
+              { q: "24. Which of the following is a contraindication for urethral catheterization?", opts: ["A) Old age", "B) Urethral stricture", "C) Suspected urethral injury", "D) BPH"]},
+              { q: "25. Which drug class is commonly used to facilitate voiding in BPH patients?", opts: ["A) Alpha-blockers", "B) Beta-blockers", "C) ACE inhibitors", "D) Calcium channel blockers"]},
+              { q: "26. Chronic urinary retention is defined as:", opts: ["A) Residual urine >50 ml", "B) Residual urine >100 ml", "C) Residual urine >300 ml", "D) Residual urine >500 ml"]},
+              { q: "27. In suspected urethral injury with retention, the investigation of choice before catheterization is:", opts: ["A) CT abdomen", "B) Retrograde urethrogram (RUG)", "C) Ultrasound", "D) MRI pelvis"]},
+              { q: "28. A palpable bladder, dull on percussion, is a sign of:", opts: ["A) Acute urinary retention", "B) Chronic urinary retention", "C) Bladder cancer", "D) Cystitis"]},
+              { q: "29. The most common cause of acute urinary retention in women is:", opts: ["A) Pelvic tumor", "B) Urethral calculus", "C) Bladder prolapse", "D) Postoperative state"]},
+              { q: "30. Which nerve injury can cause neurogenic urinary retention?", opts: ["A) Phrenic", "B) Pudendal", "C) Sacral (S2–S4)", "D) Femoral"]},
+              { q: "31. Which type of catheter is most suitable for long-term bladder drainage?", opts: ["A) Nelaton catheter", "B) Foley’s catheter", "C) Suprapubic trocar catheter", "D) Malecot catheter"]},
+              { q: "32. “High-pressure chronic retention” results in:", opts: ["A) Hydronephrosis", "B) Hypotension", "C) Acute tubular necrosis", "D) Ureteric stone formation"]},
+              { q: "33. In chronic urinary retention, the kidneys typically show:", opts: ["A) Small echogenic kidneys", "B) Hydronephrosis", "C) Atrophy", "D) Cortical tumors"]},
+              { q: "34. Painless urinary retention with overflow incontinence is characteristic of:", opts: ["A) BPH", "B) Prostate cancer", "C) Neurogenic bladder", "D) Urethral stricture"]},
+              { q: "35. Which medication can precipitate acute urinary retention?", opts: ["A) Alpha-blockers", "B) Anticholinergics", "C) Diuretics", "D) ACE inhibitors"]},
+              { q: "36. Post-obstructive diuresis is best managed by:", opts: ["A) Restricting IV fluids completely", "B) Replacing fluid losses with IV fluids", "C) Giving loop diuretics", "D) Removing catheter immediately"]},
+              { q: "37. In trauma with blood at the urethral meatus, the next step is:", opts: ["A) Attempt urethral catheterization", "B) Immediate suprapubic cystostomy", "C) Retrograde urethrogram", "D) IV antibiotics"]},
+              { q: "38. In patients with acute retention due to BPH, the definitive treatment is:", opts: ["A) TURP (Transurethral resection of prostate)", "B) Medical therapy with alpha-blockers alone", "C) Bladder training", "D) Intermittent catheterization"]},
+              { q: "39. The preferred immediate management of acute urinary retention in a stable patient without urethral injury is:", opts: ["A) Urethral catheterization", "B) Suprapubic catheterization", "C) TURP", "D) IV antibiotics"]},
+              { q: "40. Which of the following is NOT a cause of urinary retention?", opts: ["A) BPH", "B) Anticholinergic drugs", "C) Diabetes mellitus", "D) Hypertension"]}
+            ]
+        };
+        const dom = {
+            regView: document.getElementById('registration-view'), quizView: document.getElementById('quiz-view'),
+            resultsView: document.getElementById('results-view'), regForm: document.getElementById('registration-form'),
+            globalTimer: document.getElementById('global-timer'), qTimer: document.getElementById('question-timer'),
+            palette: document.getElementById('question-palette'), qText: document.getElementById('question-text'),
+            opts: document.getElementById('options-container'), prevBtn: document.getElementById('prev-btn'),
+            nextBtn: document.getElementById('next-btn'), submitBtn: document.getElementById('submit-btn'),
+            progressText: document.getElementById('progress-text'),
+            resultsTitle: document.getElementById('results-title'),
+            resultsMessage: document.getElementById('results-message'),
+        };
+        let state = { user: {}, answers: [], currentQ: 0, globalTime: config.timing.totalDuration, questionTimeLeft: [], globalTimerId: null, qTimerId: null, isFinished: false, hasLeft: false };
+
+        const preventDefaultAction = e => e.preventDefault();
+        
+        const handleVisibilityChange = () => {
+            if (document.hidden && !state.isFinished && !state.hasLeft) {
+                state.hasLeft = true;
+                dom.resultsTitle.textContent = "Quiz Terminated";
+                dom.resultsMessage.textContent = "You have switched away from the quiz, and your test has been automatically submitted as a security measure.";
+                submitQuiz();
+            }
+        };
+
+        const enableProtection = () => {
+            document.body.classList.add('no-copy');
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            ['contextmenu', 'copy', 'cut', 'paste'].forEach(event => document.addEventListener(event, preventDefaultAction));
+        };
+        
+        const disableProtection = () => {
+            document.body.classList.remove('no-copy');
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            ['contextmenu', 'copy', 'cut', 'paste'].forEach(event => document.removeEventListener(event, preventDefaultAction));
+        };
+
+        const showView = (viewToShow) => {
+            [dom.regView, dom.quizView, dom.resultsView].forEach(v => v.classList.add('hidden'));
+            if (viewToShow) viewToShow.classList.remove('hidden');
+        };
+
+        const renderQuestion = () => {
+            if(state.isFinished) return;
+            const question = config.questions[state.currentQ];
+            dom.qText.textContent = question.q;
+            dom.opts.innerHTML = '';
+            question.opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt; // Using full option text as provided
+                if (state.answers[state.currentQ] === i) btn.classList.add('selected');
+                btn.onclick = () => selectAnswer(i);
+                dom.opts.appendChild(btn);
+            });
+            updateUI();
+            manageQuestionTimer();
+        };
+
+        const updateUI = () => {
+            dom.palette.innerHTML = '';
+            config.questions.forEach((_, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'palette-btn';
+                btn.textContent = i + 1;
+                if (i === state.currentQ) btn.classList.add('current');
+                if (state.answers[i] != null) btn.classList.add('answered');
+                btn.onclick = () => { state.currentQ = i; renderQuestion(); };
+                dom.palette.appendChild(btn);
+            });
+            dom.progressText.textContent = `Question ${state.currentQ + 1} of ${config.questions.length}`;
+            dom.prevBtn.disabled = state.currentQ === 0;
+            dom.nextBtn.disabled = state.currentQ === config.questions.length - 1;
+        };
+
+        const selectAnswer = (index) => {
+            if (state.questionTimeLeft[state.currentQ] <= 0) return;
+            state.answers[state.currentQ] = index;
+            renderQuestion();
+        };
+
+        const manageQuestionTimer = () => {
+            clearInterval(state.qTimerId);
+            let timeLeft = state.questionTimeLeft[state.currentQ];
+            dom.qTimer.textContent = timeLeft;
+            const optionsButtons = dom.opts.querySelectorAll('.option-btn');
+            
+            if (timeLeft <= 0) {
+                optionsButtons.forEach(btn => btn.disabled = true);
+                return;
+            }
+
+            optionsButtons.forEach(btn => btn.disabled = false);
+            
+            state.qTimerId = setInterval(() => {
+                state.questionTimeLeft[state.currentQ]--; 
+                dom.qTimer.textContent = state.questionTimeLeft[state.currentQ];
+                if (state.questionTimeLeft[state.currentQ] <= 0) {
+                    clearInterval(state.qTimerId);
+                    optionsButtons.forEach(btn => btn.disabled = true);
+                }
+            }, 1000);
+        };
+
+        const submitQuiz = async () => {
+            if (state.isFinished) return;
+            state.isFinished = true;
+            clearInterval(state.globalTimerId);
+            clearInterval(state.qTimerId);
+            disableProtection(); 
+            
+            const payload = { 
+                name: state.user.name, 
+                roll_number: state.user.rollNumber,
+                status: state.hasLeft ? 'Terminated - Left Tab' : 'Completed'
+            };
+            state.answers.forEach((ans, i) => {
+                payload[`Q${i+1}`] = ans != null ? String.fromCharCode(65 + ans) : "-";
+            });
+            showView(dom.resultsView);
+            try {
+                const response = await fetch(config.data.endpoint, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error('Server rejected submission.');
+            } catch (error) {
+                console.error("Submission Error:", error);
+                dom.resultsTitle.textContent = "Submission Failed";
+                dom.resultsMessage.textContent = "There was an error submitting your answers. Please contact your administrator.";
+            }
+        };
+
+        const startQuiz = () => {
+            state.answers = Array(config.questions.length).fill(null);
+            state.questionTimeLeft = Array(config.questions.length).fill(config.timing.questionDuration);
+            enableProtection();
+            showView(dom.quizView);
+            renderQuestion();
+
+            state.globalTimerId = setInterval(() => {
+                state.globalTime--;
+                dom.globalTimer.textContent = `${String(Math.floor(state.globalTime/60)).padStart(2,'0')}:${String(state.globalTime%60).padStart(2,'0')}`;
+                if (state.globalTime <= 0) submitQuiz();
+            }, 1000);
+
+            const submitButtonDelay = config.timing.totalDuration * 0.8; 
+            setTimeout(() => {
+                dom.submitBtn.style.display = 'inline-block';
+            }, submitButtonDelay * 1000);
+        };
+        
+        dom.regForm.onsubmit = (e) => {
+            e.preventDefault();
+            state.user.name = document.getElementById('userName').value;
+            state.user.rollNumber = document.getElementById('rollNumber').value;
+            startQuiz();
+        };
+
+        dom.prevBtn.onclick = () => { if (state.currentQ > 0) { state.currentQ--; renderQuestion(); } };
+        dom.nextBtn.onclick = () => { if (state.currentQ < config.questions.length - 1) { state.currentQ++; renderQuestion(); } };
+        dom.submitBtn.onclick = () => { if(confirm('Are you sure you want to submit? This cannot be undone.')) submitQuiz(); };
+        
+        dom.globalTimer.textContent = `${String(Math.floor(config.timing.totalDuration/60)).padStart(2,'0')}:${String(config.timing.totalDuration%60).padStart(2,'0')}`;
+        showView(dom.regView);
+    });
+    </script>
+</body>
+</html>
